@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚠ Confirmation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(120deg, #f6d365, #fda085);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0px 6px 18px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        .btn {
+            border-radius: 30px;
+            font-size: 16px;
+        }
+        img {
+            max-height: 250px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2 class="text-warning">⚠ This doesn’t seem clear!</h2>
+
+        <img src="{{ img_path }}" alt="Captured Image" class="img-fluid rounded mb-3">
+
+        <h4>Prediction: <span class="text-primary">{{ prediction }}</span></h4>
+        <h5>Confidence: <span class="text-danger">{{ confidence }}%</span></h5>
+
+        <p class="mt-3">Do you think this is correct?</p>
+
+        <!-- ✅ YES BUTTON -->
+        <form id="yesForm" action="/final" method="POST" class="d-inline">
+            <input type="hidden" name="prediction" value="{{ prediction }}">
+            <input type="hidden" name="img_path" value="{{ img_path }}">
+            <button type="submit" class="btn btn-success">✅ Yes</button>
+        </form>
+
+        <!-- ❌ NO BUTTON -->
+        <form action="/final" method="POST" class="d-inline">
+            <input type="hidden" name="prediction" value="Unknown">
+            <input type="hidden" name="img_path" value="{{ img_path }}">
+            <button type="submit" class="btn btn-danger">❌ No</button>
+        </form>
+
+        <!-- Feedback Message Placeholder -->
+        <p id="feedbackMsg" class="mt-3 text-success fw-bold"></p>
+    </div>
+
+    <!-- 🔊 Voice Feedback -->
+    <script>
+        let msg = new SpeechSynthesisUtterance("I am not sure. I think this is {{ prediction }} with {{ confidence }} percent confidence. Is this correct?");
+        msg.lang = "en-US";
+        window.speechSynthesis.speak(msg);
+
+        document.getElementById("yesForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            document.getElementById("feedbackMsg").innerText = "📂 Image has been added to your dataset.";
+            let confirmMsg = new SpeechSynthesisUtterance("Ok, thank you ,this image is added my dataset");
+            confirmMsg.lang = "en-US";
+            window.speechSynthesis.speak(confirmMsg);
+
+            setTimeout(() => { e.target.submit(); }, 2000);
+        });
+    </script>
+</body>
+</html>
